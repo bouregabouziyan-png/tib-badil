@@ -34,17 +34,19 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 .priceBox{background:#fff3cd;padding:10px;border-radius:10px;text-align:center;font-weight:800;margin:6px 0}
 #toast{position:fixed;top:12px;left:12px;right:12px;background:#16a34a;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:800;display:none;z-index:999;font-size:17px}
 .notif{background:#fff7ed;border:2px solid #f59e0b;border-radius:12px;padding:10px;margin:6px 0}
+.sync{position:fixed;bottom:10px;left:10px;background:#0a6a3c;color:#fff;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700}
 footer{background:#0f2a3d;color:#fff;border-radius:16px;padding:14px;text-align:center;margin-top:10px}
 </style>
 </head>
 <body>
 <div id="toast"></div>
+<div class="sync" id="sync">🟢 متصل - يتشارك مع الخدامين</div>
 <header>
 <h1>🌿 TIB EL BADIL 🌿</h1>
 <p>الطب البديل - 🌱 منتج طبيعي</p>
 <span class="badge">🇩🇿 الجزائر - 58 ولاية</span>
 <p>📞 المكتب : 0558007915 - <a href="tel:0558007915" style="color:#fff">📞 اتصل بالمكتب</a></p>
-<button class="btn green" style="width:auto" onclick="askNotif()">🔔 تفعيل الاشعارات - باش توصلك التأكيدات</button>
+<button class="btn green" style="width:auto" onclick="askNotif()">🔔 تفعيل الاشعارات</button>
 </header>
 <div class="photos">
 <img src="photo1.jpg" onerror="this.style.display='none'">
@@ -52,7 +54,7 @@ footer{background:#0f2a3d;color:#fff;border-radius:16px;padding:14px;text-align:
 <img src="photo3.jpg" onerror="this.style.display='none'">
 </div>
 <div class="offer">🌿 عرض خاص 🌿<br>2 بـ <span>3300 دج</span> بدل 3800 دج<br><small>💰 الدفع عند الاستلام - 🚚 توصيل منزل 58 ولاية</small></div>
-<div class="card"><b>👷‍♂️ دخول العامل - كود الفريق</b><br><input id="workerName" placeholder="👤 اسم العامل - مثال أحمد" value=""><input id="workerCode" placeholder="🔑 كود الفريق - مده للخدامين برك" value="2026"><small>الكود هو 2026 - يبان اسم العامل في الطلبية لي أكدها</small></div>
+<div class="card"><b>👷‍♂️ دخول العامل - كود الفريق</b><br><input id="workerName" placeholder="👤 اسم العامل - مثال أحمد" value=""><input id="workerCode" placeholder="🔑 كود الفريق" value="2026"><small>الكود هو 2026 - يبان اسم العامل في الطلبية لي أكدها</small></div>
 <div class="card"><b>🔔 إشعارات التأكيد - <span id="bellCount">0</span> جديدة</b><br><div id="notifList"><p>📭 مازال حتى تأكيد</p></div><button class="btn grey" onclick="clearNotif()">🧹 مسح الاشعارات</button></div>
 <div class="card" style="text-align:center"><h2 style="margin:0">كيفاش راح ينخدم ؟</h2><p style="margin:4px 0">سير العمل الكامل لتأكيد الطلب</p></div>
 <div class="steps">
@@ -63,52 +65,62 @@ footer{background:#0f2a3d;color:#fff;border-radius:16px;padding:14px;text-align:
 <div class="step"><div class="num">5</div><b>ترسل رسالة واتساب للزبون 💬</b><br>رسالة تلقائية لتأكيد الطلب</div>
 <div class="step"><div class="num">6</div><b>نسخ الطلب إلى Yalidine 🚚</b><br>إنشاء الطلب في Yalidine</div>
 </div>
-<div class="card"><b>📊 ملخص اليوم</b><br>📦 الكل : <span id="total">0</span> | ✅ المؤكدة : <span id="conf">0</span> | ⏳ في الانتظار : <span id="pend">0</span><br>💰 المبلغ المؤكد : <span id="money">0</span> دج<br><button class="btn blue" onclick="exportOrders()">📤 تصدير القائمة</button> <button class="btn del" onclick="deleteSelected()">🗑️ حذف المحدد</button> <button class="btn grey" onclick="selectAll()">☑️ تحديد الكل</button></div>
+<div class="card"><b>📊 ملخص اليوم</b><br>📦 الكل : <span id="total">0</span> | ✅ المؤكدة : <span id="conf">0</span> | ⏳ في الانتظار : <span id="pend">0</span><br>💰 المبلغ المؤكد : <span id="money">0</span> دج<br><button class="btn blue" onclick="exportOrders()">📤 تصدير القائمة</button> <button class="btn del" onclick="deleteSelected()">🗑️ حذف المحدد</button> <button class="btn grey" onclick="selectAll()">☑️ تحديد الكل</button> <button class="btn grey" onclick="loadData()">🔄 تحديث من القاعدة</button></div>
 <div class="card"><b>🔍 الفلتر :</b><br><button class="btn grey filterBtn active" onclick="setFilter('all',this)">📦 الكل</button><button class="btn grey filterBtn" onclick="setFilter('confirmed',this)">✅ المؤكدة</button><button class="btn grey filterBtn" onclick="setFilter('new',this)">🆕 الجديدة</button></div>
-<div class="card"><b>➕ طلب جديد</b><br><input id="n" placeholder="👤 الاسم الكامل - مثال محمد بن يوسف"><input id="p" placeholder="📞 رقم الهاتف - 0550 12 34 56"><label><b>📍 اختر الولاية - المنزل فقط - سعر واحد ياليدين قدام كل ولاية :</b></label><select id="w" onchange="showPrice()"></select><div id="priceShow" class="priceBox">🚚 اختر الولاية باش يبان سعر التوصيل منزل</div><input id="c" placeholder="🏠 البلدية - مثال باب الزوار"><div style="background:#f0fdf4;padding:10px;border-radius:10px;text-align:center"><b>2 منتجات - 3300 دج - الدفع عند الاستلام 💰</b></div><button class="btn green" onclick="add()">➕ إضافة طلبية</button></div>
+<div class="card"><b>➕ طلب جديد</b><br><input id="n" placeholder="👤 الاسم الكامل"><input id="p" placeholder="📞 رقم الهاتف"><label><b>📍 اختر الولاية - المنزل فقط - سعر واحد ياليدين :</b></label><select id="w" onchange="showPrice()"></select><div id="priceShow" class="priceBox">🚚 اختر الولاية باش يبان سعر التوصيل منزل</div><input id="c" placeholder="🏠 البلدية"><div style="background:#f0fdf4;padding:10px;border-radius:10px;text-align:center"><b>2 منتجات - 3300 دج - الدفع عند الاستلام 💰</b></div><button class="btn green" onclick="add()">➕ إضافة طلبية</button></div>
 <div id="list"></div>
 <footer><p>📞 0558007915 للتواصل / الدعم</p><p>🚚 58 ولاية توصيل منزل فقط - سعر واحد ياليدين | 💰 الدفع عند الاستلام | 📦 منتجان 3300 دج</p><p>🌿 TIB EL BADIL</p></footer>
 <script>
-let wilayas=[
-["01 - ادرار",1050],["02 - الشلف",800],["03 - الاغواط",950],["04 - ام البواقي",800],["05 - باتنة",800],["06 - بجاية",800],["07 - بسكرة",950],["08 - بشار",1050],["09 - البليدة",600],["10 - البويرة",800],["11 - تمنراست",1600],["12 - تبسة",950],["13 - تلمسان",800],["14 - تيارت",800],["15 - تيزي وزو",800],["16 - الجزائر",500],["17 - الجلفة",950],["18 - جيجل",800],["19 - سطيف",800],["20 - سعيدة",800],["21 - سكيكدة",800],["22 - سيدي بلعباس",800],["23 - عنابة",800],["24 - قالمة",800],["25 - قسنطينة",800],["26 - المدية",800],["27 - مستغانم",800],["28 - المسيلة",800],["29 - معسكر",800],["30 - ورقلة",950],["31 - وهران",800],["32 - البيض",1050],["33 - اليزي",1600],["34 - برج بوعريريج",800],["35 - بومرداس",600],["36 - الطارف",800],["37 - تندوف",1600],["38 - تيسمسيلت",800],["39 - الوادي",950],["40 - خنشلة",800],["41 - سوق اهراس",800],["42 - تيبازة",600],["43 - ميلة",800],["44 - عين الدفلى",800],["45 - النعامة",1050],["46 - عين تموشنت",800],["47 - غرداية",950],["48 - غليزان",800],["49 - المغير",1050],["50 - تيميمون",1700],["51 - اولاد جلال",950],["52 - برج باجي مختار",1100],["53 - بني عباس",1600],["54 - المنيعة",1700],["55 - توقرت",950],["56 - جانت",1800],["57 - عين صالح",950],["58 - عين قزام",950]
-];
+const BIN_ID = "0a2f92027ad3f2394daf175";
+const API_KEY = "$2a$10$UE7AwxuYpp9ElVegsXCw9.9wksu2hb1x86DKlhSm1Bnaj5O8/0NyK";
+const BIN_URL = "https://api.jsonbin.io/v3/b/" + BIN_ID;
+let wilayas=[["01 - ادرار",1050],["02 - الشلف",800],["03 - الاغواط",950],["04 - ام البواقي",800],["05 - باتنة",800],["06 - بجاية",800],["07 - بسكرة",950],["08 - بشار",1050],["09 - البليدة",600],["10 - البويرة",800],["11 - تمنراست",1600],["12 - تبسة",950],["13 - تلمسان",800],["14 - تيارت",800],["15 - تيزي وزو",800],["16 - الجزائر",500],["17 - الجلفة",950],["18 - جيجل",800],["19 - سطيف",800],["20 - سعيدة",800],["21 - سكيكدة",800],["22 - سيدي بلعباس",800],["23 - عنابة",800],["24 - قالمة",800],["25 - قسنطينة",800],["26 - المدية",800],["27 - مستغانم",800],["28 - المسيلة",800],["29 - معسكر",800],["30 - ورقلة",950],["31 - وهران",800],["32 - البيض",1050],["33 - اليزي",1600],["34 - برج بوعريريج",800],["35 - بومرداس",600],["36 - الطارف",800],["37 - تندوف",1600],["38 - تيسمسيلت",800],["39 - الوادي",950],["40 - خنشلة",800],["41 - سوق اهراس",800],["42 - تيبازة",600],["43 - ميلة",800],["44 - عين الدفلى",800],["45 - النعامة",1050],["46 - عين تموشنت",800],["47 - غرداية",950],["48 - غليزان",800],["49 - المغير",1050],["50 - تيميمون",1700],["51 - اولاد جلال",950],["52 - برج باجي مختار",1100],["53 - بني عباس",1600],["54 - المنيعة",1700],["55 - توقرت",950],["56 - جانت",1800],["57 - عين صالح",950],["58 - عين قزام",950]];
 let wsel=document.getElementById('w');
 wsel.innerHTML='<option value="">📍 اختر الولاية - المنزل فقط</option>';
 wilayas.forEach(w=>{let o=document.createElement('option');o.value=w[0];o.textContent=w[0]+' - 🚚 منزل '+w[1]+' دج';wsel.appendChild(o);});
 function getPrice(wname){let f=wilayas.find(x=>x[0]==wname);return f?f[1]:0;}
-function showPrice(){let v=wsel.value;if(!v){document.getElementById('priceShow').innerText='🚚 اختر الولاية باش يبان سعر التوصيل منزل';return;}document.getElementById('priceShow').innerText='🚚 توصيل منزل ياليدين : '+getPrice(v)+' دج - المجموع مع المنتج : '+(3300+getPrice(v))+' دج';}
-let currentFilter='all';
-let selected=new Set();
-let notifs=JSON.parse(localStorage.getItem('tib_notifs')||'[]');
+function showPrice(){let v=wsel.value;if(!v){document.getElementById('priceShow').innerText='🚚 اختر الولاية باش يبان سعر التوصيل منزل';return;}document.getElementById('priceShow').innerText='🚚 توصيل منزل ياليدين : '+getPrice(v)+' دج - المجموع : '+(3300+getPrice(v))+' دج';}
+let currentFilter='all';let selected=new Set();
+let orders=[];let notifs=[];let lastCount=-1;
+async function loadData(){
+try{
+let r=await fetch(BIN_URL+"/latest",{headers:{"X-Master-Key":API_KEY}});
+let j=await r.json();let d=j.record||{orders:[],notifs:[]};
+let newCount=d.orders.filter(o=>o.status=='confirmed').length;
+if(lastCount!=-1 && newCount>lastCount){playBell();showToast('🔔 تأكيد جديد من عامل آخر');}
+lastCount=newCount;orders=d.orders||[];notifs=d.notifs||[];render();renderNotif();document.getElementById('sync').innerText='🟢 متصل - يتشارك مع الخدامين';
+}catch(e){document.getElementById('sync').innerText='🔴 ماشي متصل - تحقق من BIN ID و Key';}
+}
+async function saveData(){
+try{await fetch(BIN_URL,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},body:JSON.stringify({orders:orders,notifs:notifs})});}catch(e){}
+}
 function askNotif(){if('Notification' in window){Notification.requestPermission().then(function(p){if(p=='granted'){alert('🔔 تم تفعيل الاشعارات');}});}}
 function showToast(m){let t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(()=>{t.style.display='none';},5000);}
-function showNotif(t,m){showToast(t+' - '+m);if('Notification' in window && Notification.permission=='granted'){try{new Notification(t,{body:m});}catch(e){}}if(navigator.vibrate){navigator.vibrate([200,100,200,100,200]);}}
-function playBell(){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;o.start();o.stop(ctx.currentTime+0.6);setTimeout(()=>{let o2=ctx.createOscillator();o2.connect(g);o2.frequency.value=880;o2.start();o2.stop(ctx.currentTime+0.6);},700);setTimeout(()=>{let o3=ctx.createOscillator();o3.connect(g);o3.frequency.value=880;o3.start();o3.stop(ctx.currentTime+0.6);},1400);}catch(e){}}
+function playBell(){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;o.start();o.stop(ctx.currentTime+0.6);setTimeout(()=>{let o2=ctx.createOscillator();o2.connect(g);o2.frequency.value=880;o2.start();o2.stop(ctx.currentTime+0.6);},700);}catch(e){}}
 function renderNotif(){let box=document.getElementById('notifList');document.getElementById('bellCount').innerText=notifs.length;if(notifs.length==0){box.innerHTML='<p>📭 مازال حتى تأكيد</p>';return;}box.innerHTML='';notifs.slice(0,20).forEach(n=>{box.innerHTML+='<div class="notif">🔔 <b>'+n.text+'</b><br><small>'+n.time+' - العامل : '+n.worker+'</small></div>';});}
-function clearNotif(){notifs=[];localStorage.setItem('tib_notifs',JSON.stringify(notifs));renderNotif();}
+function clearNotif(){notifs=[];saveData();renderNotif();}
 function getWorker(){let name=document.getElementById('workerName').value.trim()||'عامل';let code=document.getElementById('workerCode').value.trim()||'2026';return name+' - كود '+code;}
-let orders=JSON.parse(localStorage.getItem('tib_vide_final')||'[]');
-function save(){localStorage.setItem('tib_vide_final',JSON.stringify(orders));}
 function setFilter(f,b){currentFilter=f;document.querySelectorAll('.filterBtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');render();}
-function exportOrders(){let txt='TIB EL BADIL - Liste\n';orders.forEach(o=>{txt+=o.id+' - '+o.name+' - '+o.phone+' - '+o.wilaya+' - '+o.amount+' DA - Livraison Maison '+o.delivery+' DA - Total '+(o.amount+o.delivery)+' - '+o.status+' - Confirme par '+(o.confirmedBy||'')+' - Note '+(o.note||'')+'\n';});if(navigator.clipboard){navigator.clipboard.writeText(txt);}let blob=new Blob([txt],{type:'text/plain'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='commandes.txt';a.click();showToast('📤 تم تصدير القائمة');}
-function saveNote(i,v){orders[i].note=v;save();}
+function exportOrders(){let txt='TIB EL BADIL - Liste\n';orders.forEach(o=>{txt+=o.id+' - '+o.name+' - '+o.phone+' - '+o.wilaya+' - '+o.amount+' DA + Livraison '+o.delivery+' = '+(o.amount+o.delivery)+' - '+o.status+' - '+(o.confirmedBy||'')+'\n';});if(navigator.clipboard){navigator.clipboard.writeText(txt);}let blob=new Blob([txt],{type:'text/plain'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='commandes.txt';a.click();showToast('📤 تم تصدير القائمة');}
+function saveNote(i,v){orders[i].note=v;saveData();}
 function toggleSelect(idx,checked){if(checked){selected.add(idx);}else{selected.delete(idx);}}
 function selectAll(){orders.forEach((o,i)=>selected.add(i));render();}
-function deleteSelected(){if(selected.size==0){alert('🗑️ علم على الطلبيات لي حاب تحذفها في الخانة قدامها');return;}if(!confirm('🗑️ حذف '+selected.size+' طلبية محددة ؟')){return;}orders=orders.filter((o,i)=>!selected.has(i));selected.clear();save();render();showToast('🗑️ تم حذف الطلبيات المحددة');}
+async function deleteSelected(){if(selected.size==0){alert('🗑️ علم على الطلبيات لي حاب تحذفها');return;}if(!confirm('🗑️ حذف '+selected.size+' طلبية ؟')){return;}orders=orders.filter((o,i)=>!selected.has(i));selected.clear();await saveData();render();showToast('🗑️ تم حذف الطلبيات');}
 function sendWA(i){let o=orders[i];let msg='مرحبا '+o.name+' تم تأكيد طلبك ✅ 2 منتجات بـ '+o.amount+' دج + توصيل منزل '+o.delivery+' دج = المجموع '+(o.amount+o.delivery)+' دج - الدفع عند الاستلام - Yalidine 🚚 - مكتب Tib El Badil 0558007915 شكرا';window.open('https://wa.me/213'+o.phone+'?text='+encodeURIComponent(msg),'_blank');}
-function confirmYal(i){
+async function confirmYal(i){
 let code=document.getElementById('workerCode').value.trim();
 if(code!=='2026'){alert('🔑 الكود غالط - اطلب الكود الصحيح من المدير');return;}
-let o=orders[i];o.status='confirmed';o.confirmedBy=getWorker();save();render();playBell();
+let o=orders[i];o.status='confirmed';o.confirmedBy=getWorker();await saveData();render();playBell();
 let time=new Date().toLocaleString('ar-DZ');
 let msg='👤 '+o.name+' - 📍 '+o.wilaya+' - 💰 '+(o.amount+o.delivery)+' دج - أكدها '+getWorker();
-notifs.unshift({text:msg,time:time,worker:getWorker()});
-localStorage.setItem('tib_notifs',JSON.stringify(notifs));renderNotif();
-showNotif('✅ تم تأكيد الطلب بنجاح',msg);
-let txt='Commande '+o.id+' - '+o.name+' - '+o.wilaya+' - '+o.amount+' DA + Livraison Maison '+o.delivery+' DA = '+(o.amount+o.delivery)+' - Tel '+o.phone+' - Confirme par '+getWorker();
+notifs.unshift({text:msg,time:time,worker:getWorker()});await saveData();renderNotif();
+showToast('✅ تم تأكيد الطلب - وصلت النوتيفيكاسيو للكل');
+if('Notification' in window && Notification.permission=='granted'){try{new Notification('✅ تم تأكيد الطلب',{body:msg});}catch(e){}}
+if(navigator.vibrate){navigator.vibrate([200,100,200]);}
+let txt='Commande '+o.id+' - '+o.name+' - '+o.wilaya+' - '+o.amount+' DA + Livraison '+o.delivery+' = '+(o.amount+o.delivery)+' - Tel '+o.phone+' - Confirme par '+getWorker();
 if(navigator.clipboard){navigator.clipboard.writeText(txt);}window.open('https://yalidine.com','_blank');
 }
-function del(i){if(!confirm('🗑️ حذف هذه الطلبية ؟')){return;}orders.splice(i,1);selected.clear();save();render();}
+async function del(i){if(!confirm('🗑️ حذف هذه الطلبية ؟')){return;}orders.splice(i,1);selected.clear();await saveData();render();}
 function render(){
 let list=document.getElementById('list');list.innerHTML='';
 let filt=orders.filter(o=>{if(currentFilter=='all')return true;if(currentFilter=='confirmed')return o.status=='confirmed';return o.status=='new';});
@@ -118,25 +130,24 @@ let idx=orders.indexOf(o);
 let label=o.status=='confirmed'?'✅ مؤكدة':'🆕 جديدة';
 let checked=selected.has(idx)?'checked':'';
 let by=o.confirmedBy?'<br>👷‍♂️ أكدها : '+o.confirmedBy:'';
-list.innerHTML+='<div class="order '+o.status+'"><input type="checkbox" class="delbox" title="حذف" '+checked+' onchange="toggleSelect('+idx+',this.checked)"><div class="order-left"><b>📦 '+o.id+' - 👤 '+o.name+' - 💰 '+o.amount+' دج</b><br>📍 '+o.wilaya+' - 📞 '+(o.phone||'بدون رقم')+' - '+label+by+'<br>🚚 توصيل منزل : '+o.delivery+' دج | 💰 المجموع : '+(o.amount+o.delivery)+' دج<br><input class="note" value="'+(o.note||'')+'" placeholder="📝 ملاحظة : عيطتلو ما جاوبش - عيطلي في العشية" onchange="saveNote('+idx+',this.value)"><br><a href="tel:'+o.phone+'"><button class="btn blue">📞 اتصال</button></a><button class="btn wa" onclick="sendWA('+idx+')">💬 واتساب الزبون</button><button class="btn green" style="width:auto" onclick="confirmYal('+idx+')">✅ تأكيد + 🚚 Yalidine</button><button class="btn del" onclick="del('+idx+')">🗑️ حذف</button></div></div>';
+list.innerHTML+='<div class="order '+o.status+'"><input type="checkbox" class="delbox" '+checked+' onchange="toggleSelect('+idx+',this.checked)"><div class="order-left"><b>📦 '+o.id+' - 👤 '+o.name+' - 💰 '+o.amount+' دج</b><br>📍 '+o.wilaya+' - 📞 '+(o.phone||'بدون رقم')+' - '+label+by+'<br>🚚 توصيل منزل : '+o.delivery+' دج | 💰 المجموع : '+(o.amount+o.delivery)+' دج<br><input class="note" value="'+(o.note||'')+'" placeholder="📝 ملاحظة" onchange="saveNote('+idx+',this.value)"><br><a href="tel:'+o.phone+'"><button class="btn blue">📞 اتصال</button></a><button class="btn wa" onclick="sendWA('+idx+')">💬 واتساب الزبون</button><button class="btn green" style="width:auto" onclick="confirmYal('+idx+')">✅ تأكيد + 🚚 Yalidine</button><button class="btn del" onclick="del('+idx+')">🗑️ حذف</button></div></div>';
 });
 document.getElementById('total').innerText=orders.length;
 document.getElementById('conf').innerText=orders.filter(o=>o.status=='confirmed').length;
 document.getElementById('pend').innerText=orders.filter(o=>o.status!='confirmed').length;
 document.getElementById('money').innerText=orders.filter(o=>o.status=='confirmed').reduce((s,o)=>s+o.amount+o.delivery,0);
 }
-function add(){
+async function add(){
 let n=document.getElementById('n').value.trim(),p=document.getElementById('p').value.trim(),w=document.getElementById('w').value,c=document.getElementById('c').value.trim();
 if(!n){alert('👤 اكتب الاسم');return;}
 if(!w){alert('📍 اختر الولاية');return;}
-if(p && orders.some(o=>o.phone==p)){alert('⚠️ هذا الرقم موجود من قبل : '+p);return;}
 let d=getPrice(w);
 orders.unshift({id:'#'+Math.floor(1000+Math.random()*9000),name:n,phone:p,wilaya:w+' '+c,amount:3300,delivery:d,status:'new',note:'',confirmedBy:''});
-save();render();showNotif('➕ طلبية جديدة','👤 '+n+' - 📍 '+w+' - 🚚 '+d+' دج');
-document.getElementById('n').value='';document.getElementById('p').value='';document.getElementById('c').value='';document.getElementById('w').value='';document.getElementById('priceShow').innerText='🚚 اختر الولاية باش يبان سعر التوصيل منزل';
+await saveData();render();showToast('➕ طلبية جديدة - راهي تبان عند الخدامين');
+document.getElementById('n').value='';document.getElementById('p').value='';document.getElementById('c').value='';document.getElementById('w').value='';
 }
-render();renderNotif();
-if('Notification' in window && Notification.permission=='default'){setTimeout(askNotif,1000);}
+loadData();
+setInterval(loadData,8000);
 </script>
 </body>
 </html>
