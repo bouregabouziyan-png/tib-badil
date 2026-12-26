@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tib El Badil - Confirmation</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f6f8f6;margin:0;padding:12px;color:#111}
+header{background:#0a6a3c;color:#fff;padding:18px;border-radius:16px;text-align:center}
+header h1{margin:0;font-size:26px}
+header p{margin:5px 0 0}
+.office{background:#fff;color:#111;padding:10px;border-radius:12px;margin-top:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat b{font-size:22px;display:block}
+input{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0;box-sizing:border-box}
+.order{background:#fff;border-radius:14px;padding:12px;margin:10px 0;border-left:6px solid #f59e0b}
+.order.confirmed{border-color:#16a34a}
+.order.cancelled{border-color:#dc2626;opacity:.7}
+.btn{padding:8px 10px;border:0;border-radius:10px;margin:2px;cursor:pointer;font-weight:700}
+.green{background:#16a34a;color:#fff}
+.orange{background:#f59e0b;color:#fff}
+.red{background:#fee2e2}
+.blue{background:#e0e7ff}
+.wa{background:#25D366;color:#fff}
+.yal{background:#111;color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<header>
+<h1>TIB EL BADIL</h1>
+<p>Confirmation des Commandes - Telephone et PC</p>
+<p>Produit Naturel - 2 a 3300 DA - Paiement a la livraison - 58 Wilayas</p>
+<div class="office"><b>Bureau Tib El Badil : 0558007915</b><br><a href="tel:0558007915"><button class="btn green">Appeler le Bureau 0558007915</button></a></div>
+</header>
+<div class="stats">
+<div class="card stat">Total Commandes<b id="total">0</b></div>
+<div class="card stat">Confirmees<b id="conf">0</b></div>
+<div class="card stat">En Attente<b id="pend">0</b></div>
+<div class="card stat">Montant Confirme<b id="money">0 DA</b></div>
+</div>
+<div class="card">
+<b>Ajouter Commande</b>
+<input id="n" placeholder="Nom du Client">
+<input id="p" placeholder="Numero Telephone">
+<input id="w" placeholder="Wilaya et Commune">
+<button class="btn green" onclick="add()">Ajouter Commande</button>
+</div>
+<div class="card"><input id="search" placeholder="Rechercher nom ou wilaya" oninput="render()"></div>
+<div id="list"></div>
+<script>
+function playBell(){
+try{
+let ctx=new (window.AudioContext||window.webkitAudioContext)();
+let o=ctx.createOscillator();let g=ctx.createGain();
+o.connect(g);g.connect(ctx.destination);
+o.frequency.value=880;o.type='sine';
+g.gain.setValueAtTime(0.3,ctx.currentTime);
+o.start();o.stop(ctx.currentTime+0.6);
+setTimeout(()=>{let o2=ctx.createOscillator();o2.connect(g);o2.frequency.value=880;o2.start();o2.stop(ctx.currentTime+0.6);},700);
+}catch(e){}
+}
+let orders = JSON.parse(localStorage.getItem('tib_orders') || 'null') || [
+{id:'#1037',name:'Anec',phone:'',wilaya:'Bouguirat Mostaganem',amount:3300,status:'confirmed'},
+{id:'#1036',name:'Client 10:05',phone:'',wilaya:'-',amount:3300,status:'confirmed'},
+{id:'#D44',name:'Outerbahn',phone:'',wilaya:'-',amount:3300,status:'new'},
+{id:'#D14',name:'Joudi Salah',phone:'',wilaya:'Biskra',amount:3300,status:'new'},
+{id:'#D41',name:'Nouveau Client',phone:'',wilaya:'-',amount:3300,status:'new'},
+{id:'#D38',name:'Nouveau Client',phone:'',wilaya:'-',amount:3300,status:'new'},
+{id:'#D39',name:'Nouveau Client',phone:'',wilaya:'-',amount:3300,status:'new'},
+{id:'#D27',name:'Ancien Client',phone:'',wilaya:'-',amount:1900,status:'new'},
+{id:'#D10',name:'Ancien Client',phone:'',wilaya:'-',amount:1900,status:'new'},
+{id:'#D11',name:'Nouveau Client',phone:'',wilaya:'-',amount:3300,status:'new'},
+];
+function save(){localStorage.setItem('tib_orders',JSON.stringify(orders));}
+function sendYalidine(idx){
+let o=orders[idx];
+let text='Commande '+o.id+' - '+o.name+' - '+o.wilaya+' - '+o.amount+' DA - Tel '+o.phone;
+if(navigator.clipboard){navigator.clipboard.writeText(text);}
+alert('Infos copiees : '+text+' - On ouvre Yalidine maintenant');
+window.open('https://yalidine.com','_blank');
+}
+function render(){
+let q=(document.getElementById('search').value||'').toLowerCase();
+let list=document.getElementById('list');list.innerHTML='';
+let filt=orders.filter(o=>(o.name+o.wilaya+o.id).toLowerCase().includes(q));
+filt.forEach((o)=>{
+let idx=orders.indexOf(o);
+let label=o.status=='confirmed'?'Confirmee':o.status=='cancelled'?'Annulee':o.status=='noanswer'?'Pas de reponse':'Nouvelle';
+list.innerHTML+='<div class="order '+o.status+'"><div class="top"><b>'+o.id+' - '+o.name+'</b><b>'+o.amount+' DA</b></div><div>'+o.wilaya+' | '+(o.phone||'Pas de numero')+' | '+label+'</div><div style="margin-top:8px"><a href="tel:'+o.phone+'"><button class="btn blue">Appel</button></a><a href="https://wa.me/213'+o.phone+'"><button class="btn wa">WhatsApp</button></a><button class="btn green" onclick="setStatus('+idx+',\'confirmed\')">Confirmer</button><button class="btn orange" onclick="setStatus('+idx+',\'noanswer\')">Pas de reponse</button><button class="btn red" onclick="setStatus('+idx+',\'cancelled\')">Annuler</button></div><div style="margin-top:8px"><button class="btn yal" onclick="sendYalidine('+idx+')">Envoyer avec Yalidine</button></div></div>';
+});
+document.getElementById('total').innerText=orders.length;
+document.getElementById('conf').innerText=orders.filter(o=>o.status=='confirmed').length;
+document.getElementById('pend').innerText=orders.filter(o=>o.status=='new'||o.status=='noanswer').length;
+document.getElementById('money').innerText=orders.filter(o=>o.status=='confirmed').reduce((s,o)=>s+o.amount,0)+' DA';
+}
+function setStatus(i,s){
+if(s=='confirmed'){playBell();}
+orders[i].status=s;save();render();
+}
+function add(){
+let n=document.getElementById('n').value,p=document.getElementById('p').value,w=document.getElementById('w').value;
+if(!n){alert('Ecrire le nom');return;}
+orders.unshift({id:'#'+Math.floor(1000+Math.random()*9000),name:n,phone:p,wilaya:w,amount:3300,status:'new'});
+save();render();
+}
+render();
+</script>
+</body>
+</html>
